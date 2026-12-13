@@ -12,11 +12,19 @@ Instruksi ini berlaku untuk seluruh repo. Vertex menjalankan mesin pricing dan o
 
 | Lokasi | Tanggung jawab |
 | --- | --- |
+| `src/model/index.ts` | API publik mesin untuk aplikasi, pipeline dan benchmark |
 | `src/model/types.ts` | Kontrak publik, kode validasi, dan `ModelError` |
+| `src/model/decimal.ts` | Aritmetika desimal untuk ambang permintaan dan kisi |
+| `src/model/grid.ts` | Indeks harga, batas kuota, pemeriksaan ukuran dan presisi kisi |
+| `src/model/validation.ts` | Validasi parameter, keputusan manual dan ukuran tabel kehadiran |
 | `src/model/distributions.ts` | Ekor normal, massa penjualan diskret, dan tabel kehadiran bersyarat |
-| `src/model/evaluate.ts` | Validasi, aritmetika kisi desimal, evaluasi manual, dan akumulasi momen per harga |
+| `src/model/evaluate.ts` | Evaluasi manual dan akumulasi momen per harga |
 | `src/model/optimize.ts` | Penyaringan kandidat, pemilihan skor, dan pembanding tanpa overbooking |
 | `src/data/presets.ts` | Versi model, unit, preset PDF, dan contoh tekanan |
+| `src/pipeline/compare.ts` | Menyusun laporan tiga kebijakan dari input dengan skenario tekanan |
+| `src/cli/reproduce.ts` | Memilih preset dan menulis laporan JSON ke stdout |
+
+Jaga arah dependensi dari CLI ke pipeline, lalu ke API model. Modul model hanya mengimpor sesama modul model. Modul internal memakai impor langsung untuk menghindari siklus melalui index.ts. Letakkan pembacaan data, koordinat grafik dan pembulatan tampilan di luar mesin. Pertahankan jalur impor lama selama masih digunakan.
 
 Gunakan TypeScript strict, impor ESM dengan ekstensi `.ts`, serta `import type` untuk tipe. Gunakan bahasa Inggris untuk nama dan komentar kode. Jaga `src/model/` dan `src/data/` bebas dari React, DOM, API khusus Node, dan pustaka statistik eksternal.
 
@@ -37,6 +45,8 @@ Gunakan Node.js 24. Jalankan `npm ci` pada checkout baru. Mulai perubahan perila
 | --- | --- |
 | `node --test tests/model.test.ts` | Memeriksa distribusi, evaluator, dan optimasi |
 | `node --test tests/validation.test.ts` | Memeriksa batas input, kode kesalahan, dan ukuran kisi |
+| `node --test tests/architecture.test.ts tests/reproduce.test.ts` | Memeriksa isolasi mesin dan konsistensi laporan JSON |
+| `npm run --silent reproduce` | Menghasilkan ulang tiga kebijakan README beserta input dan versi |
 | `npm run typecheck` dan `npm test` | Sebelum menyerahkan perubahan kode |
 | `npm run benchmark` | Setelah mengubah distribusi, iterasi kisi, atau batas kinerja |
 

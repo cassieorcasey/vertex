@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "reproduce": "node src/cli/reproduce.ts",
     "benchmark": "node benchmarks/optimize.ts"
   },
   "devDependencies": {

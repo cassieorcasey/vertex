@@ -1,13 +1,13 @@
-import { checkTableSize, prepareEvaluator, validateInput } from "./evaluate.ts";
+import { prepareEvaluator } from "./evaluate.ts";
+import { materializeGrid } from "./grid.ts";
+import { checkTableSize, validateInput } from "./validation.ts";
 import { ModelError } from "./types.ts";
 import type { ModelInput, OptimizationMode, OptimizationResult } from "./types.ts";
 
+export { MAX_GRID_SIZE } from "./grid.ts";
+
 // Absolute tolerance in score units, relative to the true maximum on the grid.
 export const SCORE_TOLERANCE = 1e-9;
-// Browser guard measured by benchmarks/optimize.ts, including a price-heavy grid.
-// The separate table limit bounds the quadratic work of attendance precomputation.
-export const MAX_GRID_SIZE = 200_000;
-
 export function optimizeScenario(input: ModelInput, mode: OptimizationMode): OptimizationResult {
   if (mode !== "base" && mode !== "stress") {
     throw new ModelError("INVALID_MODE", "mode", "Gunakan mode base atau stress.");
@@ -20,13 +20,8 @@ export function optimizeScenario(input: ModelInput, mode: OptimizationMode): Opt
 
   const maxQuota = Number(grid.quotaLimit);
   checkTableSize(maxQuota);
-  const gridSize = Number(grid.priceCount * (grid.quotaLimit + 1n));
-  if (gridSize > MAX_GRID_SIZE) {
-    throw new ModelError("GRID_TOO_LARGE", "grid",
-      "Batas " + MAX_GRID_SIZE + " pasangan. Perbesar priceStep atau persempit rentang harga.");
-  }
-  const count = Number(grid.priceCount);
-  const prices = Float64Array.from({ length: count }, (_, index) => grid.priceAt(index));
+  const { gridSize, prices } = materializeGrid(grid);
+  const count = prices.length;
   const evaluatePrice = prepareEvaluator(input, maxQuota);
   const scores = new Float64Array(gridSize).fill(-Infinity);
   const cappedQuota = Math.min(maxQuota, input.capacity);
@@ -34,10 +29,6 @@ export function optimizeScenario(input: ModelInput, mode: OptimizationMode): Opt
   let cappedScore = -Infinity;
   let feasibleCount = 0;
   for (let i = 0; i < count; i++) {
-    if (i > 0 && prices[i] <= prices[i - 1]) {
-      throw new ModelError("PRICE_PRECISION", "priceStep",
-        "Perbesar priceStep agar titik harga berurutan dapat dibedakan.");
-    }
     evaluatePrice(prices[i], maxQuota, result => {
       if (!(mode === "base" ? result.baseFeasible : result.stressFeasible)) return;
       feasibleCount++;

@@ -22,12 +22,22 @@ These figures come from the [simulation presets](src/data/presets.ts). The 93% a
 
 ### Run the example
 
-Use Node.js 24 and npm. Run `npm ci` from the repository root, start `node`, and paste the following code.
+Run these commands from the repository root with Node.js 24 and npm. The reference run used Node.js 24.11.0 and npm 11.6.1.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run --silent reproduce
+```
+
+The last command prints one JSON report to standard output. It includes the model version, units, inputs, grid size and unrounded results for `withoutOverbooking`, `base` and `stress`. Each search evaluates 141 prices and 121 quotas. Direct distribution calculations use no random samples. Compare decisions exactly and round reported profits and percentages to two decimal places for the table above.
+
+To evaluate a single decision or change the assumptions, start `node` in the repository root and paste this example.
 
 ```js
 const { STRESS_EXAMPLE } = await import("./src/data/presets.ts");
-const { evaluateScenario } = await import("./src/model/evaluate.ts");
-const { optimizeScenario } = await import("./src/model/optimize.ts");
+const { evaluateScenario, optimizeScenario } = await import("./src/model/index.ts");
 
 const input = { ...STRESS_EXAMPLE, maxOverflowProbability: 0.05 };
 const manual = evaluateScenario(input, { price: 107, quota: 112 });
@@ -39,6 +49,17 @@ console.log(manual.baseFeasible, manual.stressFeasible); // true false
 ```
 
 To try a different event, edit the parameters in `input`. Enter rates as proportions. For example, use `0.05` for a 5% risk limit. See the [input and result types](src/model/types.ts) for the full list of fields.
+
+### Where the code lives
+
+| Path | Responsibility |
+| --- | --- |
+| [Model API](src/model/index.ts) | Evaluate a decision or search the grid. The engine accepts typed inputs and returns numeric results. |
+| [Presets](src/data/presets.ts) | Define the reference inputs, unit conventions and version. |
+| [Comparison pipeline](src/pipeline/compare.ts) | Call `comparePolicies(input)` with a stress rate to compare all three policies and capture their assumptions. |
+| [Command line](src/cli/reproduce.ts) | Select the example and write JSON. Chart consumers can import the model or comparison function directly. |
+
+Keep currency formatting, rounding and chart coordinates in the consuming application. The [architecture test](tests/architecture.test.ts) compiles the model in isolation against ES2022.
 
 ### Read the results
 
@@ -89,12 +110,22 @@ Angka ini berasal dari [preset simulasi](src/data/presets.ts). Tingkat kehadiran
 
 ### Jalankan contoh
 
-Gunakan Node.js 24 dan npm. Dari direktori utama repo, jalankan `npm ci`, lalu buka `node` dan tempel kode berikut.
+Jalankan perintah berikut dari direktori utama repo dengan Node.js 24 dan npm. Pengujian acuan memakai Node.js 24.11.0 dan npm 11.6.1.
+
+```sh
+npm ci
+npm run typecheck
+npm test
+npm run --silent reproduce
+```
+
+Perintah terakhir mencetak satu laporan JSON ke keluaran standar. Laporan memuat versi model, satuan, input, ukuran kisi, serta hasil presisi penuh untuk `withoutOverbooking`, `base` dan `stress`. Setiap pencarian mengevaluasi 141 harga dan 121 kuota. Mesin menghitung distribusi secara langsung tanpa sampel acak. Cocokkan harga dan kuota secara persis. Untuk membandingkan dengan tabel di atas, bulatkan profit dan persentase risiko ke dua angka desimal.
+
+Untuk mengevaluasi satu keputusan atau mengubah asumsi, buka `node` dari direktori utama repo dan tempel contoh ini.
 
 ```js
 const { STRESS_EXAMPLE } = await import("./src/data/presets.ts");
-const { evaluateScenario } = await import("./src/model/evaluate.ts");
-const { optimizeScenario } = await import("./src/model/optimize.ts");
+const { evaluateScenario, optimizeScenario } = await import("./src/model/index.ts");
 
 const input = { ...STRESS_EXAMPLE, maxOverflowProbability: 0.05 };
 const manual = evaluateScenario(input, { price: 107, quota: 112 });
@@ -106,6 +137,17 @@ console.log(manual.baseFeasible, manual.stressFeasible); // true false
 ```
 
 Untuk mencoba acara lain, ubah parameter pada `input`. Masukkan persentase sebagai proporsi. Misalnya, gunakan `0.05` untuk batas risiko 5%. Lihat [tipe masukan dan hasil](src/model/types.ts) untuk daftar lengkap.
+
+### Struktur kode
+
+| Lokasi | Tanggung jawab |
+| --- | --- |
+| [API model](src/model/index.ts) | Mengevaluasi satu keputusan atau mencari pasangan optimal. Mesin menerima parameter bertipe dan mengembalikan hasil numerik. |
+| [Preset](src/data/presets.ts) | Mendefinisikan input acuan, satuan dan versi model. |
+| [Perbandingan kebijakan](src/pipeline/compare.ts) | Panggil `comparePolicies(input)` dengan tingkat kehadiran skenario tekanan untuk membandingkan tiga kebijakan sekaligus mencatat asumsi. |
+| [Baris perintah](src/cli/reproduce.ts) | Memilih contoh dan menulis JSON. Aplikasi grafik dapat mengimpor model atau fungsi perbandingan secara langsung. |
+
+Lakukan pemformatan mata uang, pembulatan dan pemetaan koordinat grafik di aplikasi pengguna model. [Uji arsitektur](tests/architecture.test.ts) memeriksa kompilasi model secara terisolasi dengan pustaka standar ES2022.
 
 ### Cara membaca hasil
 

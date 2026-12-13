@@ -1,6 +1,5 @@
 import { PDF_PRESET, STRESS_EXAMPLE } from "../src/data/presets.ts";
-import { optimizeScenario } from "../src/model/optimize.ts";
-import type { ModelInput, OptimizationMode } from "../src/model/types.ts";
+import { optimizeScenario, type ModelInput, type OptimizationMode } from "../src/model/index.ts";
 
 // Measure the entire optimization including validation and both result lookups.
 // Warm each workload separately. A fresh conditional table is built on every run.
